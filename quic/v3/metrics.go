@@ -28,6 +28,8 @@ const (
 	DroppedReadFailed
 	// Origin payloads that are too large to proxy.
 	DroppedReadTooLarge
+	// Datagrams that exceed the QUIC connection's current size limit.
+	DroppedDatagramTooLarge
 )
 
 var droppedReason = map[DroppedReason]string{
@@ -37,6 +39,7 @@ var droppedReason = map[DroppedReason]string{
 	DroppedWriteFlowUnknown:      "write_flow_unknown",
 	DroppedReadFailed:            "read_failed",
 	DroppedReadTooLarge:          "read_too_large",
+	DroppedDatagramTooLarge:      "datagram_too_large",
 }
 
 func (dr DroppedReason) String() string {
