@@ -151,15 +151,25 @@ func NewMetrics(registerer prometheus.Registerer) Metrics {
 			Help:      "Total count of ICMP dropped datagrams",
 		}, []string{quic.ConnectionIndexMetricLabel, reasonMetricLabel}),
 	}
-	registerer.MustRegister(
-		m.activeUDPFlows,
-		m.totalUDPFlows,
-		m.failedFlows,
-		m.retryFlowResponses,
-		m.migratedFlows,
-		m.unsupportedRemoteCommands,
-		m.droppedUDPDatagrams,
-		m.droppedICMPPackets,
-	)
+	m.activeUDPFlows = registerCollector(registerer, m.activeUDPFlows)
+	m.totalUDPFlows = registerCollector(registerer, m.totalUDPFlows)
+	m.failedFlows = registerCollector(registerer, m.failedFlows)
+	m.retryFlowResponses = registerCollector(registerer, m.retryFlowResponses)
+	m.migratedFlows = registerCollector(registerer, m.migratedFlows)
+	m.unsupportedRemoteCommands = registerCollector(registerer, m.unsupportedRemoteCommands)
+	m.droppedUDPDatagrams = registerCollector(registerer, m.droppedUDPDatagrams)
+	m.droppedICMPPackets = registerCollector(registerer, m.droppedICMPPackets)
 	return m
+}
+
+func registerCollector[T prometheus.Collector](registerer prometheus.Registerer, collector T) T {
+	if err := registerer.Register(collector); err != nil {
+		if existing, ok := err.(prometheus.AlreadyRegisteredError); ok {
+			if registered, ok := existing.ExistingCollector.(T); ok {
+				return registered
+			}
+		}
+		panic(err)
+	}
+	return collector
 }
